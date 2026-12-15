@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walmart Sales Analysis - Power BI Report</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="chart.umd.min.js"></script>
+  <script src="data.js"></script>
+</head>
+<body>
+  <!-- Power BI Desktop Ribbon / Chrome Header -->
+  <header class="pbi-header">
+    <div class="pbi-topbar">
+      <div class="pbi-brand">
+        <svg class="pbi-logo" viewBox="0 0 24 24" width="20" height="20">
+          <path fill="#F2C811" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-4h2v4zm0-6H9V7h2v3zm4 6h-2V7h2v9z"/>
+        </svg>
+        <span class="pbi-title">Walmart Sales Analysis — Microsoft Power BI Desktop</span>
+      </div>
+      <div class="pbi-actions">
+        <button id="btn-toggle-sql" class="btn-action" title="View SQL Business Problems & Insights">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          SQL Insights (9 Problems)
+        </button>
+        <button id="btn-toggle-table" class="btn-action" title="View Underlying Data">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h18v18H3V3zm2 2v4h14V5H5zm0 6v4h14v-4H5zm0 6v2h14v-2H5z"/></svg>
+          Data View
+        </button>
+        <button id="btn-reset" class="btn-action btn-reset" title="Reset All Filters">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Power BI Slicer Bar -->
+    <div class="pbi-slicer-bar">
+      <div class="slicer-group">
+        <label for="slicer-branch">Branch Filter:</label>
+        <select id="slicer-branch" class="pbi-select">
+          <option value="ALL">All Branches (100 Branches)</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-category">Category:</label>
+        <select id="slicer-category" class="pbi-select">
+          <option value="ALL">All Categories</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-shift">Shift (Time of Day):</label>
+        <select id="slicer-shift" class="pbi-select">
+          <option value="ALL">All Shifts</option>
+          <option value="Morning">Morning (&lt; 12:00)</option>
+          <option value="Afternoon">Afternoon (12:00 - 17:00)</option>
+          <option value="Evening">Evening (&gt; 17:00)</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-payment">Payment Method:</label>
+        <select id="slicer-payment" class="pbi-select">
+          <option value="ALL">All Payment Methods</option>
+          <option value="Cash">Cash</option>
+          <option value="Credit card">Credit card</option>
+          <option value="Ewallet">Ewallet</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-daytype">Day Type:</label>
+        <select id="slicer-daytype" class="pbi-select">
+          <option value="ALL">All Days</option>
+          <option value="Weekday">Weekday</option>
+          <option value="Weekend">Weekend</option>
+        </select>
+      </div>
+      <div class="slicer-info" id="filter-status">
+        Showing all 9,969 transactions
+      </div>
+    </div>
+  </header>
+
+  <!-- Power BI Report Canvas -->
+  <main class="pbi-canvas">
+    
+    <!-- Top 4 KPI Cards -->
+    <section class="kpi-row">
+      <div class="kpi-card" id="kpi-sales-card">
+        <div class="kpi-title">Total Sales 💰</div>
+        <div class="kpi-value" id="kpi-sales">1.21M</div>
+        <div class="kpi-subtext" id="kpi-sales-exact">$1,209,726.38</div>
+      </div>
+      <div class="kpi-card" id="kpi-transactions-card">
+        <div class="kpi-title">Total Transactions 🧾</div>
+        <div class="kpi-value" id="kpi-transactions">9969</div>
+        <div class="kpi-subtext">Completed Invoices</div>
+      </div>
+      <div class="kpi-card" id="kpi-rating-card">
+        <div class="kpi-title">Average Rating ⭐</div>
+        <div class="kpi-value" id="kpi-rating">5.83</div>
+        <div class="kpi-subtext">Customer Feedback (Out of 10)</div>
+      </div>
+      <div class="kpi-card" id="kpi-customer-card">
+        <div class="kpi-title">Unique Customer 🧑</div>
+        <div class="kpi-value" id="kpi-customers">9969</div>
+        <div class="kpi-subtext">Distinct Customers Analyzed</div>
+      </div>
+    </section>
+
+    <!-- Visuals Grid Row 1 -->
+    <section class="visuals-row row-1">
+      <!-- 1. Sales Trend -->
+      <div class="visual-card visual-trend">
+        <div class="visual-header">
+          <h3 class="visual-title">Sales Trend</h3>
+          <div class="visual-slicer-mini">
+            <span class="mini-label">Branch...</span>
+            <select id="mini-branch-trend" class="mini-select">
+              <option value="ALL">All</option>
+            </select>
+          </div>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-sales-trend"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Sales by Branch -->
+      <div class="visual-card visual-branch">
+        <div class="visual-header">
+          <h3 class="visual-title">Sales by Branch</h3>
+          <span class="visual-badge">Top Branches</span>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-sales-branch"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. Highest Sales byt Low Rating by Category -->
+      <div class="visual-card visual-category-combo">
+        <div class="visual-header">
+          <h3 class="visual-title">Highest Sales byt Low Rating by Category</h3>
+          <div class="combo-legend">
+            <span class="legend-item"><span class="box-purple"></span> Sum of total</span>
+            <span class="legend-item"><span class="dot-navy"></span> Average of rating</span>
+          </div>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-category-combo"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visuals Grid Row 2 -->
+    <section class="visuals-row row-2">
+      <!-- 4. Profitable category -->
+      <div class="visual-card visual-profit-cat">
+        <div class="visual-header">
+          <h3 class="visual-title">Profitable category</h3>
+          <div class="visual-slicer-mini">
+            <span class="mini-label">Br...</span>
+            <select id="mini-branch-cat" class="mini-select">
+              <option value="ALL">All</option>
+            </select>
+          </div>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-profitable-cat"></canvas>
+        </div>
+      </div>
+
+      <!-- 5. Sum of total and Average of rating by Shift -->
+      <div class="visual-card visual-shift-bars">
+        <div class="visual-header">
+          <h3 class="visual-title">Sum of total and Average of rating by Shift</h3>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-shift-bars"></canvas>
+        </div>
+      </div>
+
+      <!-- 6. Sum of total by Shift (Donut Chart) -->
+      <div class="visual-card visual-shift-donut">
+        <div class="visual-header">
+          <h3 class="visual-title">Sum of total by Shift</h3>
+          <span class="donut-sub">Shift Share</span>
+        </div>
+        <div class="visual-body donut-container">
+          <canvas id="chart-shift-donut"></canvas>
+        </div>
+      </div>
+
+      <!-- 7. AOV by payment_method -->
+      <div class="visual-card visual-aov">
+        <div class="visual-header">
+          <h3 class="visual-title">AOV by payment_method</h3>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-aov"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visuals Grid Row 3 -->
+    <section class="visuals-row row-3">
+      <!-- 8. Average of rating by Branch -->
+      <div class="visual-card visual-rating-branch">
+        <div class="visual-header">
+          <h3 class="visual-title">Average of rating by Branch</h3>
+        </div>
+        <div class="visual-body">
+          <canvas id="chart-rating-branch"></canvas>
+        </div>
+      </div>
+
+      <!-- 9. Sum of total by DayType -->
+      <div class="visual-card visual-daytype">
+        <div class="visual-header">
+          <h3 class="visual-title">Sum of total by DayType</h3>
+        </div>
+        <div class="visual-body daytype-body">
+          <div class="funnel-container">
+            <div class="funnel-bar-wrapper">
+              <div class="funnel-label-row">
+                <span class="daytype-name">Weekday</span>
+                <span class="daytype-pct">100%</span>
+              </div>
+              <div class="funnel-bar-outer">
+                <div class="funnel-bar-fill weekday-fill" id="bar-weekday">
+                  <span class="funnel-val" id="val-weekday">853.03K</span>
+                </div>
+              </div>
+            </div>
+            <div class="funnel-bar-wrapper">
+              <div class="funnel-label-row">
+                <span class="daytype-name">Weekend</span>
+                <span class="daytype-pct" id="pct-weekend">41.8%</span>
+              </div>
+              <div class="funnel-bar-outer">
+                <div class="funnel-bar-fill weekend-fill" id="bar-weekend" style="width: 41.8%;">
+                  <span class="funnel-val" id="val-weekend">356.70K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SQL Insights Drawer / Modal -->
+  <aside id="modal-sql" class="modal-drawer">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h2>Walmart Sales Analysis — 9 Business Problems (SQL & DAX)</h2>
+        <button id="btn-close-sql" class="btn-close">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="problem-item">
+          <h4>Q1: Find different payment methods, number of transactions, and quantity sold</h4>
+          <pre><code>SELECT payment_method, COUNT(*) AS no_of_payments, SUM(quantity) AS no_of_quantity_sold
+FROM walmart
+GROUP BY payment_method;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Credit Card has the highest quantity sold, followed by Ewallet and Cash.</div>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q2: Identify highest-rated category in each branch (Branch, Category, Avg Rating)</h4>
+          <pre><code>WITH ranked AS (
+  SELECT branch, category, AVG(rating) AS avg_rating,
+         RANK() OVER (PARTITION BY branch ORDER BY AVG(rating) DESC) AS rnk
+  FROM walmart
+  GROUP BY branch, category
+)
+SELECT branch, category, avg_rating FROM ranked WHERE rnk = 1;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Category preferences and satisfaction vary by branch; Home & Lifestyle and Food & Beverages rank highest across most stores.</div>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q3: Identify the busiest day for each branch based on transactions</h4>
+          <pre><code>WITH day_counts AS (
+  SELECT branch, TO_CHAR(TO_DATE(date, 'DD/MM/YY'), 'Day') AS day_name,
+         COUNT(*) AS no_transactions,
+         RANK() OVER (PARTITION BY branch ORDER BY COUNT(*) DESC) AS rnk
+  FROM walmart
+  GROUP BY branch, day_name
+)
+SELECT branch, day_name, no_transactions FROM day_counts WHERE rnk = 1;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Thursdays, Tuesdays, and Fridays are the peak traffic days across branches.</div>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q4: Calculate total quantity of items sold per payment method</h4>
+          <pre><code>SELECT payment_method, SUM(quantity) AS total_quantity
+FROM walmart
+GROUP BY payment_method;</code></pre>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q5: Determine average, minimum, and maximum rating per category for each city</h4>
+          <pre><code>SELECT city, category, MIN(rating) AS min_rating, MAX(rating) AS max_rating, AVG(rating) AS avg_rating
+FROM walmart
+GROUP BY city, category;</code></pre>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q6: Calculate total profit for each category (unit_price * quantity * profit_margin)</h4>
+          <pre><code>SELECT category, SUM(total) AS total_revenue,
+       SUM(total * profit_margin) AS total_profit
+FROM walmart
+GROUP BY category
+ORDER BY total_profit DESC;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Fashion Accessories and Home & Lifestyle generate the largest share of total profit.</div>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q7: Determine most common payment method for each branch</h4>
+          <pre><code>WITH ranked_pay AS (
+  SELECT branch, payment_method, COUNT(*) AS total_trans,
+         RANK() OVER (PARTITION BY branch ORDER BY COUNT(*) DESC) AS rnk
+  FROM walmart
+  GROUP BY branch, payment_method
+)
+SELECT branch, payment_method, total_trans FROM ranked_pay WHERE rnk = 1;</code></pre>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q8: Categorize sales into 3 shifts (Morning, Afternoon, Evening)</h4>
+          <pre><code>SELECT CASE
+         WHEN EXTRACT(HOUR FROM time::time) &lt; 12 THEN 'Morning'
+         WHEN EXTRACT(HOUR FROM time::time) &lt;= 17 THEN 'Afternoon'
+         ELSE 'Evening'
+       END AS shift,
+       COUNT(*) AS no_invoices,
+       SUM(total) AS total_sales
+FROM walmart
+GROUP BY shift
+ORDER BY total_sales DESC;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Evening ($495.7K) and Afternoon ($462.5K) account for ~79% of total business. Morning has lowest traffic ($251.5K).</div>
+        </div>
+
+        <div class="problem-item">
+          <h4>Q9: Identify 5 branches with highest decrease ratio in revenue compared to prior year</h4>
+          <pre><code>WITH rev_2022 AS (
+  SELECT branch, SUM(total) AS rev22 FROM walmart
+  WHERE EXTRACT(YEAR FROM TO_DATE(date, 'DD/MM/YY')) = 2022 GROUP BY branch
+),
+rev_2023 AS (
+  SELECT branch, SUM(total) AS rev23 FROM walmart
+  WHERE EXTRACT(YEAR FROM TO_DATE(date, 'DD/MM/YY')) = 2023 GROUP BY branch
+)
+SELECT r22.branch, r22.rev22, r23.rev23,
+       ROUND(((r22.rev22 - r23.rev23) / r22.rev22 * 100)::numeric, 2) AS decrease_ratio
+FROM rev_2022 r22
+JOIN rev_2023 r23 ON r22.branch = r23.branch
+WHERE r22.rev22 &gt; r23.rev23
+ORDER BY decrease_ratio DESC
+LIMIT 5;</code></pre>
+          <div class="insight-box"><strong>Insight:</strong> Top branches with steep YoY decline require targeted operational and inventory intervention.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Data Table Drawer / Modal -->
+  <aside id="modal-table" class="modal-drawer">
+    <div class="drawer-content large">
+      <div class="drawer-header">
+        <h2>Underlying Sales Data View (<span id="table-row-count">9969</span> Records)</h2>
+        <button id="btn-close-table" class="btn-close">&times;</button>
+      </div>
+      <div class="drawer-body table-responsive">
+        <table id="raw-data-table" class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice ID</th>
+              <th>Branch</th>
+              <th>City</th>
+              <th>Category</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Date</th>
+              <th>Shift</th>
+              <th>Payment</th>
+              <th>Rating</th>
+              <th>Total</th>
+              <th>Profit</th>
+            </tr>
+          </thead>
+          <tbody id="raw-table-body">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Power BI Status Footer -->
+  <footer class="pbi-footer">
+    <div class="footer-tabs">
+      <button class="footer-tab active">Page 1 — Overview</button>
+      <button class="footer-tab" onclick="document.getElementById('modal-sql').classList.add('open')">Page 2 — SQL Analysis</button>
+      <button class="footer-tab" onclick="document.getElementById('modal-table').classList.add('open')">Page 3 — Transaction Ledger</button>
+    </div>
+    <div class="footer-info">
+      <span>10,000 Records • Cleaned & Transformed • 100 Branches</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
